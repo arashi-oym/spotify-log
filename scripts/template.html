@@ -1405,6 +1405,21 @@ dl.status dd small{word-break:keep-all;word-break:auto-phrase;overflow-wrap:anyw
 @media (prefers-reduced-motion:reduce){#toTop{transition:none!important}}
 /* 列をまたぐときも、項目名と値（と補足）は分けない */
 #gx #statusCard dl.status dt,#gx #statusCard dl.status dd,#gx #progressCard li{break-inside:avoid}
+
+/* ==== v32 PC・タブレット：今までのカード（年表・1年前の今日・順位の移り変わり・記録）もグリッドの決まった場所に置く ==== */
+@media (min-width:720px){
+  #gx>#analysis .card{margin:0!important;align-self:stretch}
+  #gx>#analysis #gtlCard{grid-area:l}#gx>#analysis #otdCard{grid-area:y}#gx>#analysis #bumpCard{grid-area:b}
+  #gx>#progressCard:not([hidden]),#gx>#statusCard:not([hidden]){margin:0!important;min-width:0}
+  #gx>#progressCard{grid-area:P}#gx>#statusCard{grid-area:S}
+  #gx:has(>#progressCard[hidden])>#statusCard{grid-area:auto;grid-column:1/-1}
+  /* 記録の状態は、カードの中を左右2列に分ける（左：状態と最終確認の内容、右：取り寄せと説明書） */
+  #gx>#statusCard .card-body{columns:2;column-gap:36px;column-fill:balance}
+  #gx #fetchSec{break-before:column;margin-top:0!important;border-top:0!important;padding-top:6px!important}
+  /* 伸びたカードは、中身を縦の真ん中に置く（順位の移り変わりの案内など） */
+  #gx>#analysis #bumpCard,#gx>#analysis #otdCard{display:flex!important;flex-direction:column}
+  #gx>#analysis #bumpCard>.card-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -3969,7 +3984,7 @@ a.row{color:inherit;text-decoration:none}
 .bars{height:124px;margin-top:8px}
 .tiles{gap:10px}
 .tile{min-height:112px;padding:13px 14px 12px}.tile-v{font-size:27px;line-height:34px;margin-top:6px}.tile-k{font-size:12.5px}
-.tile .ring{top:38px;width:48px;height:48px}
+.tile .ring{top:12px;right:12px;width:32px;height:32px}  /* 輪は見出しの行の右に置き、5桁の数字（15,148曲など）と重ならないようにする */
 .dot{width:26px;height:26px}
 .row{min-height:56px;padding:6px 16px;gap:10px;grid-template-columns:22px 40px minmax(0,1fr) auto 8px}
 .row.nr{grid-template-columns:40px minmax(0,1fr) auto 8px}
@@ -4002,21 +4017,6 @@ a.row{color:inherit;text-decoration:none}
 
 /* ---- バランス：切り替えは左右同じ幅 ---- */
 .seg.w button{flex:1 1 0;min-width:0}
-/* ---- バランス：2列以上のときは、カードを新聞のように左上から順に流し、列の高さをそろえる ---- */
-@media (min-width:720px){
-  .cols{display:block;columns:330px;column-gap:14px;column-fill:balance}
-  .cols>.stack{display:contents}
-  .cols .card,.cols .tiles,.cols .seg,.cols .tile,.cols .feat{break-inside:avoid}
-  .cols .gh{break-after:avoid}
-  .cols .card.flush{break-inside:auto;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  .cols .card.flush>*{break-inside:avoid}
-}
-/* ---- バランス：PCでは、見る領域と期間のボタンを、左の画面一覧を除いた中身の中央に置く ---- */
-@media (min-width:1080px){
-  .hero{padding-left:calc(20px + 252px)}
-  .ptabs-in{padding-left:calc(max(var(--gut),env(safe-area-inset-left,0px)) + 252px)}
-}
-
 /* ---- 動き：One UI のように、さりげなく ---- */
 :host{--m-ease:cubic-bezier(.22,.25,0,1);--m-spring:cubic-bezier(.34,1.3,.64,1)}
 @keyframes gxUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -4067,13 +4067,79 @@ a.row{color:inherit;text-decoration:none}
 .row.gone .g-ago .g-d{white-space:nowrap}.row.gone .g-ago b{font-size:15.5px;margin-right:1px}
 .row.gone .g-ago small{font-size:11.5px;font-weight:500;color:var(--t2)}
 .row.gone .r-s{white-space:normal;overflow:visible;text-overflow:clip}
-/* 列をまたいでも「さらに表示」はその一覧の最後の行から離さない */
-.cols .card.flush .wide-btn{break-before:avoid;break-inside:avoid}
-.cols .card.flush>.row:last-of-type{break-after:avoid}
-.cols .ghg{break-inside:avoid}
-.card.flush .d-note{margin:0;padding:6px 16px 12px;break-before:avoid}
-.cols .card.flush.keep{break-inside:avoid}
-.cols .kg{break-inside:avoid}
+.card.flush .d-note{margin:0;padding:6px 16px 12px}
+
+
+/* ==== v32 PC・タブレット：新聞の段組みをやめ、行と列のそろった12列のグリッドに置く ====
+   ・同じ行のカードは上端も下端もそろえる（足りない側のカードを下まで伸ばす）
+   ・見出しの高さを固定して、行の中でカードの上端が同じ線に乗るようにする
+   ・スマホ（720px未満）は今までどおり1列 */
+@media (min-width:720px){
+  .cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px 20px;align-items:stretch}
+  .cols>.stack{display:flex;flex-direction:column;min-width:0}
+  .cols>.stack>:last-child{flex:1 1 auto}
+  .cols>.stack>.card:last-child{display:flex;flex-direction:column}
+  .cols>.stack>.card:last-child>.empty{margin:auto 0}
+  .cols .gh{height:44px;min-height:44px;margin:0;padding-bottom:4px;align-items:center}
+  .cols .card+.card,.cols .feat+.card{margin-top:12px!important}
+  .cols>.stack>.tiles:last-child{grid-auto-rows:1fr}
+  /* ホーム */
+  .v-home>.a-chart{grid-area:c}.v-home>.a-sum{grid-area:s}.v-home>.a-song{grid-area:g}.v-home>.a-art{grid-area:a}
+  .v-home>.a-tend{grid-area:t}.v-home>.a-cmp{grid-area:m}.v-home>.a-pick{grid-area:p}
+  #cardChart{display:flex;flex-direction:column}
+  #cardChart .bars{flex:1 1 124px;height:auto;min-height:124px}
+  /* 分析 */
+  .v-ana>.a-rec{grid-area:r}.v-ana>.a-tend{grid-area:t}.v-ana>.a-hour{grid-area:h}.v-ana>.a-wd{grid-area:w}.v-ana>.a-heat{grid-area:x}.v-ana>.a-disc{grid-area:d}.v-ana>.a-gone{grid-area:o}
+  .a-rec .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .a-gone .g-sub{margin:0 4px 8px}.a-gone #goneSeg{margin-bottom:8px}
+  /* ランキング：切り替えは見出しと同じ行の右に置き、月ごとの1位は右の列 */
+  .v-rank>.a-list{grid-area:L;display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);grid-template-rows:auto 1fr;column-gap:16px}
+  .v-rank>.a-list>#rankSeg{grid-column:2;grid-row:1;margin:0!important;align-self:center}
+  .v-rank>.a-list>.gh{grid-column:1;grid-row:1;min-width:0}
+  .v-rank>.a-list>.gh .more{margin-left:2px;min-height:0;line-height:20px;font-size:13px}
+  .v-rank>.a-list>.card{grid-column:1/-1}
+  .v-rank>.a-mon{grid-area:M;align-self:start}
+  .v-rank>.a-mon.stk{position:sticky;top:calc(var(--top) + 64px)}
+  .v-rank>.a-mon>.card{flex:none}
+  /* 記録 */
+  .logcols{margin-top:0}
+}
+/* タブレット・小さめのPC（720〜1279px）：2列 */
+@media (min-width:720px) and (max-width:1279px){
+  .v-home{grid-template-areas:"c c c c c c s s s s s s" "g g g g g g a a a a a a" "t t t t t t m m m m m m" "t t t t t t p p p p p p";grid-template-rows:auto auto auto 1fr}
+  .v-home.no-cmp{grid-template-areas:"c c c c c c s s s s s s" "g g g g g g a a a a a a" "t t t t t t p p p p p p";grid-template-rows:auto auto auto}
+  .v-home.no-pick{grid-template-areas:"c c c c c c s s s s s s" "g g g g g g a a a a a a" "t t t t t t m m m m m m";grid-template-rows:auto auto auto}
+  .v-home.no-cmp.no-pick{grid-template-areas:"c c c c c c s s s s s s" "g g g g g g a a a a a a" "t t t t t t t t t t t t"}
+  .v-ana{grid-template-areas:"r r r r r r r r r r r r" "t t t t t t x x x x x x" "h h h h h h w w w w w w" "d d d d d d o o o o o o" "l l l l l l y y y y y y" "l l l l l l b b b b b b";grid-template-rows:auto auto auto auto auto 1fr}
+  .v-rank{grid-template-areas:"L L L L L L L M M M M M"}
+  .v-rank>.a-list{grid-template-columns:minmax(0,1fr) minmax(180px,220px)}
+  .v-rank>.a-list>.gh .gl{display:none}  /* 幅が狭いときは、見出しの期間（上の大きな数字に出ている）を省いて1行に収める */
+  .logcols{grid-template-areas:"P P P P P P P P P P P P" "S S S S S S S S S S S S"}
+}
+/* 大きいPC（1280px以上）：3列 */
+@media (min-width:1280px){
+  .v-home{grid-template-areas:"c c c c c c c c s s s s" "g g g g a a a a t t t t" "g g g g a a a a m m m m" "g g g g a a a a p p p p";grid-template-rows:auto auto auto 1fr}
+  .v-home.no-cmp{grid-template-areas:"c c c c c c c c s s s s" "g g g g a a a a t t t t" "g g g g a a a a p p p p";grid-template-rows:auto auto 1fr}
+  .v-home.no-pick{grid-template-areas:"c c c c c c c c s s s s" "g g g g a a a a t t t t" "g g g g a a a a m m m m";grid-template-rows:auto auto 1fr}
+  .v-home.no-cmp.no-pick{grid-template-areas:"c c c c c c c c s s s s" "g g g g a a a a t t t t";grid-template-rows:auto auto}
+  .v-ana{grid-template-areas:"r r r r r r r r t t t t" "h h h h w w w w x x x x" "d d d d d d o o o o o o" "l l l l l l y y y y y y" "l l l l l l b b b b b b";grid-template-rows:auto auto auto auto 1fr}
+  .v-rank{grid-template-areas:"L L L L L L L L M M M M"}
+  .logcols{grid-template-areas:"P P P P P S S S S S S S"}
+}
+/* PC（1080px以上）：左の画面一覧を上から通し、見る領域・期間・カードを同じ左端と幅にそろえる */
+@media (min-width:1080px){
+  :host{--side-w:232px;--side-gap:28px;--cw:1480px}
+  .frame{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);column-gap:var(--side-gap);max-width:calc(var(--side-w) + var(--side-gap) + var(--cw) + 2 * var(--gut));margin:0 auto;padding:0 max(var(--gut),env(safe-area-inset-right,0px)) 0 max(var(--gut),env(safe-area-inset-left,0px))}
+  .side{display:block;position:sticky;top:calc(var(--top) + 20px);align-self:start;margin-top:20px}
+  .side-ttl{padding:2px 12px 16px;font-size:21px;line-height:28px}
+  .fmain{min-width:0}
+  .fmain .wrap{max-width:none;padding-left:0;padding-right:0;padding-top:12px}
+  .hero{min-height:0;justify-content:flex-start;text-align:left;padding:20px 0 14px}
+  .hero-in{width:100%}
+  .ptabs-in{justify-content:flex-start;max-width:none;padding-left:0;padding-right:0}
+  .bar-in{max-width:calc(var(--side-w) + var(--side-gap) + var(--cw) + 2 * var(--gut));padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(calc(var(--gut) - 10px),env(safe-area-inset-right,0px))}
+  .bar-t{visibility:hidden}
+}
 </style><header class="bar" id="bar"><div class="bar-in">
   <div class="bar-t" aria-hidden="true"><span id="barT">My Listening Log</span><small class="num" id="barS"></small></div>
   <button type="button" class="ib press" id="searchBtn" aria-label="曲・アーティストを検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
@@ -4082,7 +4148,9 @@ a.row{color:inherit;text-decoration:none}
     <div class="menu" id="moreMenu" role="menu" aria-label="表示モード"></div>
   </div>
 </div></header>
-<div id="app">
+<div id="app"><div class="frame">
+  <aside class="side" aria-label="画面の切り替え"><div class="side-ttl">My Listening Log</div><div class="card" id="sideNav"></div></aside>
+  <div class="fmain">
   <div class="hero" id="hero"><div class="hero-in" id="heroIn">
     <p class="hero-k" id="heroK"></p><p class="hero-r" id="heroR"></p>
     <p class="hero-n" id="heroN" aria-live="polite"></p>
@@ -4090,11 +4158,9 @@ a.row{color:inherit;text-decoration:none}
     <span class="hero-d na" id="heroD" hidden></span>
   </div></div>
   <div class="ptabs" id="ptabs"><div class="ptabs-in" id="ptabsIn" role="radiogroup" aria-label="期間"></div></div>
-  <main class="wrap"><div class="layout">
-    <aside class="side" aria-label="画面の切り替え"><div class="side-ttl">My Listening Log</div><div class="card" id="sideNav"></div></aside>
-    <div id="main"></div>
-  </div><p class="foot" id="foot"></p></main>
-</div>
+  <main class="wrap"><div id="main"></div><p class="foot" id="foot"></p></main>
+  </div>
+</div></div>
 <nav class="bnav" id="bnav" aria-label="画面の切り替え"></nav>
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" aria-hidden="true">
@@ -4231,10 +4297,10 @@ function chart(id, B, every){
   var avg = sum / L.length, step = every || (L.length <= 12 ? 1 : L.length <= 31 ? 7 : Math.ceil(L.length / 6)), gap = L.length > 40 ? 1 : L.length > 16 ? 2 : 5;
   CH[id] = B;
   var s = '<div class="cv" id="cv-' + id + '"><b>' + u(L[hi].n, '回') + '</b><span>' + esc(bLabel(B, L[hi])) + '</span></div><div class="bars" data-ch="' + id + '" style="--g:' + gap + 'px">';
-  if (max) s += '<div class="avg" style="bottom:calc(24px + ' + (avg / max * 100).toFixed(1) + 'px)"><em>平均 ' + (avg >= 10 ? Math.round(avg) : Math.round(avg * 10) / 10) + '</em></div>';
+  if (max) s += '<div class="avg" style="bottom:calc(24px + (100% - 24px) * ' + (avg / max).toFixed(4) + ')"><em>平均 ' + (avg >= 10 ? Math.round(avg) : Math.round(avg * 10) / 10) + '</em></div>';
   L.forEach(function(x, i){
     var show = B.unit === 'hour' ? i % step === 0 : (L.length - 1 - i) % step === 0;
-    s += '<button type="button" class="b' + (i === hi && max ? ' sel' : '') + (x.n ? '' : ' z') + '" data-i="' + i + '" aria-label="' + esc(bLabel(B, x)) + ' ' + x.n + '回"><i style="--n:' + i + ';height:' + (max ? Math.max(3, x.n / max * 100) : 3).toFixed(1) + 'px"></i>' + (show ? '<span>' + esc(bLabel(B, x, true)) + '</span>' : '') + '</button>';
+    s += '<button type="button" class="b' + (i === hi && max ? ' sel' : '') + (x.n ? '' : ' z') + '" data-i="' + i + '" aria-label="' + esc(bLabel(B, x)) + ' ' + x.n + '回"><i style="--n:' + i + ';height:max(3px,' + (max ? x.n / max * 100 : 0).toFixed(1) + '%)"></i>' + (show ? '<span>' + esc(bLabel(B, x, true)) + '</span>' : '') + '</button>';
   });
   return s + '</div>';
 }
@@ -4266,10 +4332,10 @@ function monthly(){
 }
 function viewRank(R, A){
   var isS = state.rank === 'songs', L = isS ? A.songs : A.artists, max = L.length ? L[0].c : 1, M = monthly();
-  var s = '<div class="cols"><div class="stack"><div class="seg w" role="radiogroup" aria-label="ランキングの種類" id="rankSeg" style="margin-top:8px"><span class="seg-p"></span><button type="button" data-mode="songs" class="' + (isS ? 'on' : '') + '">曲</button><button type="button" data-mode="artists" class="' + (!isS ? 'on' : '') + '">アーティスト</button></div>';
-  s += gh(R.label + 'の' + (isS ? 'トップソング' : 'トップアーティスト'), '<span class="more num" style="color:var(--t2)">' + fmt(L.length) + (isS ? '曲' : '組') + '</span>');
+  var s = '<div class="cols v-rank"><div class="stack a-list"><div class="seg w" role="radiogroup" aria-label="ランキングの種類" id="rankSeg" style="margin-top:8px"><span class="seg-p"></span><button type="button" data-mode="songs" class="' + (isS ? 'on' : '') + '">曲</button><button type="button" data-mode="artists" class="' + (!isS ? 'on' : '') + '">アーティスト</button></div>';
+  s += '<h2 class="gh"><span style="min-width:0"><span class="gl">' + esc(R.label) + 'の</span>' + (isS ? 'トップソング' : 'トップアーティスト') + '</span><span class="more num" style="color:var(--t2)">' + fmt(L.length) + (isS ? '曲' : '組') + '</span></h2>';
   s += '<section class="card flush">' + (L.length ? L.slice(0, state.limit).map(function(x){ return isS ? songRow(x, true, max) : artistRow(x, true, max); }).join('') : '<p class="empty">この期間の再生はありません</p>')
-    + (L.length > state.limit ? '<button type="button" class="wide-btn press" id="moreRank">さらに表示（残り' + fmt(L.length - state.limit) + (isS ? '曲' : '組') + '）</button>' : '') + '</section></div><div class="stack">';
+    + (L.length > state.limit ? '<button type="button" class="wide-btn press" id="moreRank">さらに表示（残り' + fmt(L.length - state.limit) + (isS ? '曲' : '組') + '）</button>' : '') + '</section></div><div class="stack a-mon">';
   s += gh('月ごとの1位') + '<section class="card flush">' + M.slice(0, state.mon).map(function(o){ var sg = SONGS[o.id], y = Math.floor(o.k / 12), m = o.k % 12 + 1;
     return '<button type="button" class="row nr" data-month="' + y + '-' + m + '">' + av(sg.t, sg.img) + '<span class="r-m"><span class="r-t">' + esc(sg.t) + '</span><span class="r-s">' + esc(sg.a) + '</span></span><span class="r-v">' + y + '<small>年</small>' + m + '<small>月</small><em>' + fmt(o.c) + '回 / 全' + fmt(o.n) + '回</em></span><span class="chev" aria-hidden="true"></span></button>'; }).join('')
     + (M.length > state.mon ? '<button type="button" class="wide-btn press" id="moreMon">さらに前の月を表示</button>' : '') + '</section>';
@@ -4285,24 +4351,24 @@ function viewHome(R, A){
   if (!A.total) return top + '<div class="card"><p class="empty">この期間の再生はありません。上のタブで期間を変えてみてください。</p></div>';
   var nS = A.songs.filter(function(x){ return SONG_FIRST[x.id] >= R.from; }).length, st = curStreak(), d = dayset(), t0 = dayIndex(NOW), wk = '';
   for (var i = 6; i >= 0; i--) { var k = t0 - i; wk += '<span class="' + (d[k] ? 'y' : '') + '"><i></i>' + WD[jst(fromDay(k)).w] + '</span>'; }
-  var s = top + '<div class="cols"><div class="stack">';
+  var P = prevRange(R), go = goneData({kind: 'all'}).old.slice(0, 12);
+  var s = top + '<div class="cols v-home' + (P ? '' : ' no-cmp') + (go.length ? '' : ' no-pick') + '"><div class="stack a-chart">';
   s += gh('再生回数の動き', '<button type="button" class="more" data-overview="1">推移をくわしく</button>') + '<section class="card" id="cardChart">' + ch(R.label, 'chart') + chart('main', buckets(R)) + '</section>';
-  var P = prevRange(R);
   if (P) { var B = aggregate(P.from, P.to), mx = Math.max(A.total, B.total, 1);
-    s += gh('前の期間と比べる') + '<section class="card">' + ch('再生回数', 'cmp')
+    s += '</div><div class="stack a-cmp">' + gh('前の期間と比べる') + '<section class="card">' + ch('再生回数', 'cmp')
       + '<div class="lbar"><div class="lbar-t"><span class="c">' + esc(P.label) + '</span><b>' + u(B.total, '回') + '</b></div><div class="track"><i class="c" style="width:' + (B.total / mx * 100).toFixed(1) + '%"></i></div></div>'
       + '<div class="lbar"><div class="lbar-t"><span class="n">' + esc(R.label) + '</span><b>' + u(A.total, '回') + '</b></div><div class="track"><i class="n" style="width:' + (A.total / mx * 100).toFixed(1) + '%"></i></div></div></section>'; }
-  s += '</div><div class="stack">' + gh('この期間のまとめ') + '<div class="tiles">'
+  s += '</div><div class="stack a-sum">' + gh('この期間のまとめ') + '<div class="tiles">'
     + '<button type="button" class="tile press" data-goto="rank" data-mode="songs"><span class="tile-k">' + dot('note', 'green') + '聴いた曲</span><span class="tile-v">' + u(A.songs.length, '曲') + '</span>' + ring(nS / A.songs.length) + '<span class="tile-s">うち初めて ' + fmt(nS) + '曲</span></button>'
     + '<button type="button" class="tile press" data-goto="rank" data-mode="artists"><span class="tile-k">' + dot('user', 'blue') + 'アーティスト</span><span class="tile-v">' + u(A.artists.length, '組') + '</span><span class="avs">' + A.artists.slice(0, 4).map(function(x){ return av(x.n, x.img, true); }).join('') + '</span></button>'
     + '<div class="tile"><span class="tile-k">' + dot('clock', 'orange') + '1日の平均</span><span class="tile-v">' + u(Math.round(A.minutes / A.days), '分') + '</span><span class="tile-s"><span class="nw">1日あたり約' + (A.total / A.days >= 10 ? Math.round(A.total / A.days) : Math.round(A.total / A.days * 10) / 10) + '回</span> <span class="nw">合計 ' + hm(A.minutes) + '</span></span></div>'
-    + '<button type="button" class="tile press" data-goto="ana"><span class="tile-k">' + dot('fire', 'pink') + '連続記録</span><span class="tile-v">' + u(st.n, '日') + '</span><span class="week" aria-hidden="true">' + wk + '</span></button></div>' + tendency(A, R);
-  s += '</div><div class="stack">' + gh('トップソング', '<button type="button" class="more" data-goto="rank" data-mode="songs">すべて表示</button>') + feat('song', A.songs[0]) + (A.songs.length > 1 ? '<section class="card flush" style="margin-top:10px">' + A.songs.slice(1, 6).map(function(x){ return songRow(x, true); }).join('') + '</section>' : '');
-  s += '</div><div class="stack">' + gh('トップアーティスト', '<button type="button" class="more" data-goto="rank" data-mode="artists">すべて表示</button>') + feat('artist', A.artists[0]) + (A.artists.length > 1 ? '<section class="card flush" style="margin-top:10px">' + A.artists.slice(1, 6).map(function(x){ return artistRow(x, true); }).join('') + '</section>' : '');
-  var go = goneData({kind: 'all'}).old.slice(0, 12);
-  if (go.length) { var pk = go[dayIndex(NOW) % go.length], dd = dayIndex(NOW) - dayIndex(pk.last);
-    s += '</div><div class="stack">' + gh('久しぶりにどう？', '<button type="button" class="more" data-goto="ana" data-gone="old">ご無沙汰を見る</button>')
-      + '<section class="card flush"><button type="button" class="row nr gone" data-artist="' + esc(pk.n) + '">' + av(pk.n, pk.img, true) + '<span class="r-m"><span class="r-t">' + esc(pk.n) + '</span><span class="r-s" style="font-family:var(--f-ui)"><span class="nw">全期間 ' + fmt(pk.tot) + '回</span>　<span class="nw">最後は ' + ymd(pk.last) + '</span></span></span><span class="g-ago"><span class="g-d"><b class="num">' + fmt(dd) + '</b>日ぶり</span></span><span class="chev" aria-hidden="true"></span></button></section>'; }
+    + '<button type="button" class="tile press" data-goto="ana"><span class="tile-k">' + dot('fire', 'pink') + '連続記録</span><span class="tile-v">' + u(st.n, '日') + '</span><span class="week" aria-hidden="true">' + wk + '</span></button></div></div><div class="stack a-tend">' + tendency(A, R);
+  s += '</div><div class="stack a-song">' + gh('トップソング', '<button type="button" class="more" data-goto="rank" data-mode="songs">すべて表示</button>') + feat('song', A.songs[0]) + (A.songs.length > 1 ? '<section class="card flush" data-fill="1" style="margin-top:10px">' + A.songs.slice(1, 6).map(function(x){ return songRow(x, true); }).join('') + A.songs.slice(6, 20).map(function(x){ return songRow(x, true).replace('<button type="button" class="row', '<button type="button" hidden class="fx row'); }).join('') + '</section>' : '');
+  s += '</div><div class="stack a-art">' + gh('トップアーティスト', '<button type="button" class="more" data-goto="rank" data-mode="artists">すべて表示</button>') + feat('artist', A.artists[0]) + (A.artists.length > 1 ? '<section class="card flush" data-fill="1" style="margin-top:10px">' + A.artists.slice(1, 6).map(function(x){ return artistRow(x, true); }).join('') + A.artists.slice(6, 20).map(function(x){ return artistRow(x, true).replace('<button type="button" class="row', '<button type="button" hidden class="fx row'); }).join('') + '</section>' : '');
+  if (go.length) { var pi = dayIndex(NOW) % go.length, pk = go[pi], dd = dayIndex(NOW) - dayIndex(pk.last), ex = '';
+    for (var q = 1; q < Math.min(go.length, 8); q++) { var z = go[(pi + q) % go.length]; ex += goneRow(z, '').replace('<button type="button" class="row', '<button type="button" hidden class="fx row'); }
+    s += '</div><div class="stack a-pick">' + gh('久しぶりにどう？', '<button type="button" class="more" data-goto="ana" data-gone="old">ご無沙汰を見る</button>')
+      + '<section class="card flush" data-fill="1"><button type="button" class="row nr gone" data-artist="' + esc(pk.n) + '">' + av(pk.n, pk.img, true) + '<span class="r-m"><span class="r-t">' + esc(pk.n) + '</span><span class="r-s" style="font-family:var(--f-ui)"><span class="nw">全期間 ' + fmt(pk.tot) + '回</span>　<span class="nw">最後は ' + ymd(pk.last) + '</span></span></span><span class="g-ago"><span class="g-d"><b class="num">' + fmt(dd) + '</b>日ぶり</span></span><span class="chev" aria-hidden="true"></span></button>' + ex + '</section>'; }
   return s + '</div></div>';
 }
 function habitType(A, R){
@@ -4341,7 +4407,7 @@ function viewAna(R, A){
   dk.forEach(function(k, n){ if (n && k === dk[n-1] + 1) run++; else { run = 1; a0 = k; } if (run > best.n) best = {n: run, a: a0, b: k}; });
   var bh = 0; for (i = 1; i < 24; i++) if (byH[i] > byH[bh]) bh = i;
   function tile(ic, c, k, v, sub, attr){ return '<' + (attr ? 'button type="button" ' + attr + ' class="tile press"' : 'div class="tile"') + '><span class="tile-k">' + dot(ic, c) + k + '</span><span class="tile-v">' + v + '</span><span class="tile-s">' + sub + '</span></' + (attr ? 'button' : 'div') + '>'; }
-  var sm = Math.round(ses.ms / 6e4), s = '<div class="cols"><div class="stack">', ny = nowJ.y;
+  var sm = Math.round(ses.ms / 6e4), s = '<div class="cols v-ana"><div class="stack a-rec">', ny = nowJ.y;
   function dl(x){ var q = jst(x); return (q.y !== ny ? q.y + '/' : '') + q.m + '/' + q.d; }
   function hmT(x){ var q = jst(x); return q.h + ':' + ('0' + q.mi).slice(-2); }
   function rg(f, t2, lab){ return 'data-rf="' + f + '" data-rt="' + t2 + '" data-rl="' + esc(lab) + '"'; }
@@ -4353,22 +4419,22 @@ function viewAna(R, A){
     + tile('star', 'orange', '<span><span class="nw">いちばん</span><span class="nw">聴いた日</span></span>', u(byDay[bd], '回'), ymdW(bdT), rg(bdT, bdT + DAY, dl(bdT)))
     + tile('clock', 'blue', '<span><span class="nw">いちばん</span><span class="nw">聴いた時間帯</span></span>', bh + '<small>時台</small>', fmt(byH[bh]) + '回（全体の' + Math.round(byH[bh] / A.total * 100) + '%）', 'data-jump="heatCard"')
     + tile('head', 'purple', '最長の連続再生', (sm >= 60 ? Math.floor(sm / 60) + '<small>時間</small>' : '') + (sm % 60) + '<small>分</small>', ses.n ? '<span class="nw">' + esc(sesLab) + '</span> ・ <span class="nw">' + ses.n + '曲</span>' : '—', ses.n ? rg(ses.a, ses.b + 1, sesLab) : '')
-    + tile('rep', 'teal', '最長リピート', u(rep.n, '回連続'), '<span class="uni">' + esc(SONGS[rep.id].t) + '</span><br><span class="nw">' + ymd(rep.t) + '</span>', 'data-song="' + rep.id + '"') + '</div>' + tendency(A, R);
-  s += '</div><div class="stack">' + gh('聴く時間帯') + '<section class="card">' + ch('時間帯ごとの再生', 'chart') + chart('hour', {unit: 'hour', list: byH.map(function(n, h){ return {k: h, n: n}; })}, 6) + '</section>';
-  s += gh('曜日') + '<section class="card">' + ch('曜日ごとの再生') + chart('wd', {unit: 'w', list: [1, 2, 3, 4, 5, 6, 0].map(function(w){ return {k: w, n: byW[w]}; })}, 1) + '</section>';
+    + tile('rep', 'teal', '最長リピート', u(rep.n, '回連続'), '<span class="uni">' + esc(SONGS[rep.id].t) + '</span><br><span class="nw">' + ymd(rep.t) + '</span>', 'data-song="' + rep.id + '"') + '</div></div><div class="stack a-tend">' + tendency(A, R);
+  s += '</div><div class="stack a-hour">' + gh('聴く時間帯') + '<section class="card">' + ch('時間帯ごとの再生', 'chart') + chart('hour', {unit: 'hour', list: byH.map(function(n, h){ return {k: h, n: n}; })}, 6) + '</section>';
+  s += '</div><div class="stack a-wd">' + gh('曜日') + '<section class="card">' + ch('曜日ごとの再生') + chart('wd', {unit: 'w', list: [1, 2, 3, 4, 5, 6, 0].map(function(w){ return {k: w, n: byW[w]}; })}, 1) + '</section>';
   var hmax = 0, hw = 0, hh = 0, hs = ''; heat.forEach(function(r, w){ r.forEach(function(v, h){ if (v > hmax) { hmax = v; hw = w; hh = h; } }); });
   [1, 2, 3, 4, 5, 6, 0].forEach(function(w){ hs += '<b>' + WD[w] + '</b>'; heat[w].forEach(function(v, h){ hs += '<button type="button" class="hc ' + (!v ? '' : v / hmax > .75 ? 'l4' : v / hmax > .5 ? 'l3' : v / hmax > .25 ? 'l2' : 'l1') + (w === hw && h === hh ? ' sel' : '') + '" data-hl="' + WD[w] + '曜 ' + h + '時台" data-hv="' + v + '" aria-label="' + WD[w] + '曜 ' + h + '時台 ' + v + '回"></button>'; }); });
-  s += '</div><div class="stack">' + gh('曜日×時間帯') + '<section class="card" id="heatCard">' + ch('よく聴く時間', 'heat') + '<div class="cv" id="heatV"><b>' + u(hmax, '回') + '</b><span>' + WD[hw] + '曜 ' + hh + '時台（いちばん多い）</span></div><div class="heat">' + hs + '</div><div class="heat-x" aria-hidden="true"><span></span><span>0</span><span>6</span><span>12</span><span>18</span></div></section>';
+  s += '</div><div class="stack a-heat">' + gh('曜日×時間帯') + '<section class="card" id="heatCard">' + ch('よく聴く時間', 'heat') + '<div class="cv" id="heatV"><b>' + u(hmax, '回') + '</b><span>' + WD[hw] + '曜 ' + hh + '時台（いちばん多い）</span></div><div class="heat">' + hs + '</div><div class="heat-x" aria-hidden="true"><span></span><span>0</span><span>6</span><span>12</span><span>18</span></div></section>';
   var isS = state.disc !== 'artists', nS = A.songs.filter(function(x){ return SONG_FIRST[x.id] >= R.from; }), nA = A.artists.filter(function(x){ return ARTIST_FIRST[x.n] >= R.from; });
   // 新しい出会いの一覧：回数は「出会ってから今までに聴いた合計」、同じ回数なら先に出会った順（今までと同じ）
   var L = isS ? nS.map(function(x){ return {id: x.id, t: x.t, a: x.a, img: x.img, c: SONG_TOT[x.id], m: Math.round(SONG_TOT[x.id] * (SONGS[x.id].min || 0)), first: SONG_FIRST[x.id]}; })
               : nA.map(function(x){ return {n: x.n, img: x.img || ARTIST_PIC[x.n] || '', c: ARTIST_TOT[x.n], m: Math.round(ARTIST_MIN[x.n] || 0), first: ARTIST_FIRST[x.n]}; });
   L.sort(function(x, y){ return y.c - x.c || x.first - y.first; }); rankUp(L); var dmax = L.length ? L[0].c : 1;
-  s += '</div><div class="stack">' + gh('新しい出会い') + '<div class="tiles"><div class="tile"><span class="tile-k">' + dot('note', 'green') + '<span><span class="nw">初めて</span><span class="nw">聴いた曲</span></span></span><span class="tile-v">' + u(nS.length, '曲') + '</span><span class="tile-s">聴いた曲の' + Math.round(nS.length / A.songs.length * 100) + '%</span></div><div class="tile"><span class="tile-k">' + dot('user', 'blue') + '<span><span class="nw">初めての</span><span class="nw">アーティスト</span></span></span><span class="tile-v">' + u(nA.length, '組') + '</span><span class="tile-s"><span class="nw">聴いた</span><span class="nw">アーティストの' + Math.round(nA.length / A.artists.length * 100) + '%</span></span></div></div>'
+  s += '</div><div class="stack a-disc">' + gh('新しい出会い') + '<div class="tiles"><div class="tile"><span class="tile-k">' + dot('note', 'green') + '<span><span class="nw">初めて</span><span class="nw">聴いた曲</span></span></span><span class="tile-v">' + u(nS.length, '曲') + '</span><span class="tile-s">聴いた曲の' + Math.round(nS.length / A.songs.length * 100) + '%</span></div><div class="tile"><span class="tile-k">' + dot('user', 'blue') + '<span><span class="nw">初めての</span><span class="nw">アーティスト</span></span></span><span class="tile-v">' + u(nA.length, '組') + '</span><span class="tile-s"><span class="nw">聴いた</span><span class="nw">アーティストの' + Math.round(nA.length / A.artists.length * 100) + '%</span></span></div></div>'
     + '<div class="seg w" role="radiogroup" aria-label="出会いの種類" id="discSeg" style="margin-top:10px"><span class="seg-p"></span><button type="button" data-disc="songs" class="' + (isS ? 'on' : '') + '">曲</button><button type="button" data-disc="artists" class="' + (!isS ? 'on' : '') + '">アーティスト</button></div>'
     + '<section class="card flush" style="margin-top:10px">' + (L.length ? L.slice(0, state.discLimit).map(function(x){ return isS ? songRow(x, true, dmax, '出会い：' + ymd(x.first)) : artistRow(x, true, dmax, '出会い：' + ymd(x.first)); }).join('') : '<p class="empty">この期間に初めて聴いた' + (isS ? '曲' : 'アーティスト') + 'はありません</p>')
     + (L.length > state.discLimit ? '<button type="button" class="wide-btn press" id="moreDisc">さらに表示（残り' + fmt(L.length - state.discLimit) + (isS ? '曲' : '組') + '）</button>' : '') + (L.length ? '<p class="note d-note">回数は、出会ってから今までに聴いた合計です。</p>' : '') + '</section>';
-  s += '</div><div class="stack">' + goneSection(R);
+  s += '</div><div class="stack a-gone">' + goneSection(R);
   return s + '</div><slot name="ana"></slot></div>';
 }
 /* ---------- ご無沙汰のアーティスト ---------- */
@@ -4471,6 +4537,18 @@ function eqTiles(){
     rows.forEach(function(r){ if (r.k.length < 2) return; var h = Math.max.apply(null, r.k.map(function(k){ return k.offsetHeight; })); r.k.forEach(function(k){ if (k.offsetHeight < h) k.style.minHeight = h + 'px'; }); });
   });
 }
+function fillRows(){
+  var on = window.matchMedia && matchMedia('(min-width:720px)').matches;
+  root.querySelectorAll('.card[data-fill]').forEach(function(c){
+    var fx = c.querySelectorAll('.row.fx'); fx.forEach(function(r){ r.hidden = true; }); if (!on || !fx.length) return;
+    var vis = c.querySelectorAll('.row:not([hidden])'), last = vis[vis.length - 1]; if (!last) return;
+    var h = last.getBoundingClientRect().height, free = c.getBoundingClientRect().bottom - 4 - last.getBoundingClientRect().bottom, n = h ? Math.floor((free + 1) / h) : 0;
+    for (var i = 0; i < Math.min(n, fx.length); i++) fx[i].hidden = false;
+  });
+}
+// ランキングの「月ごとの1位」は、画面に収まる高さのときだけ、スクロールしても右に残す
+function stickMon(){ var m = root.querySelector('.a-mon'); if (!m) return; m.classList.remove('stk');
+  if (window.matchMedia && matchMedia('(min-width:720px)').matches && m.getBoundingClientRect().height + 150 < window.innerHeight) m.classList.add('stk'); }
 function movePill(seg, instant){ if (!seg) return; var b = seg.querySelector('button.on'), p = seg.querySelector('.seg-p'); if (!b || !p || !b.offsetWidth) return;
   if (instant) p.style.transition = 'none'; p.style.left = b.offsetLeft + 'px'; p.style.width = b.offsetWidth + 'px'; if (instant) { void p.offsetWidth; p.style.transition = ''; } }
 function render(){
@@ -4480,16 +4558,7 @@ function render(){
   var sk = state.custom ? state.custom.from + '-' + state.custom.to : state.preset; if (sk !== lastSync) { lastSync = sk; M.setRange(state.custom, state.preset); }
   hero(R, A);
   $('main').innerHTML = '<div class="view">' + (v === 'log' ? viewLog() : '<slot name="notice"></slot>' + (v === 'home' ? viewHome(R, A) : v === 'rank' ? viewRank(R, A) : viewAna(R, A))) + '</div>';   // 問題のお知らせは、どの画面でもいちばん上に出す（今までと同じ）
-  // 短い一覧（12行以下）は列の途中で切らない（1〜2行だけ次の列に残るのを防ぐ）
-  $('main').querySelectorAll('.cols .card.flush').forEach(function(c){ if (c.querySelectorAll(':scope > .row').length <= 12) c.classList.add('keep'); });
-  // 短い一覧は、その見出し・切り替え・説明の行と1組にして、列をまたいで離れないようにする
-  $('main').querySelectorAll('.cols .card.flush.keep').forEach(function(c){ var parts = [c], e = c.previousElementSibling;
-    while (e && !e.classList.contains('gh') && !e.classList.contains('card') && !e.classList.contains('ghg') && !e.classList.contains('feat')) { parts.unshift(e); e = e.previousElementSibling; }
-    if (e && e.classList.contains('gh')) parts.unshift(e);   // 1位のカード（feat）がある一覧は、1位と見出しが1組、残りの一覧は単独で動けるようにして、列の高さをそろえやすくする
-    if (parts.length < 2) return; var g = document.createElement('div'); g.className = 'kg'; c.parentNode.insertBefore(g, parts[0]); parts.forEach(function(x){ g.appendChild(x); }); });
-  // 見出しと、その下のカード（長い一覧以外）を1組にして、列をまたいで離れないようにする
-  $('main').querySelectorAll('.cols .gh').forEach(function(g){ var nx = g.nextElementSibling; if (!nx || nx.classList.contains('flush') || nx.tagName === 'SLOT') return; var w = document.createElement('div'); w.className = 'ghg'; g.parentNode.insertBefore(w, g); w.appendChild(g); w.appendChild(nx); });
-  segSlide('rankSeg', segFrom.rankSeg); segSlide('discSeg', segFrom.discSeg); segSlide('goneSeg', segFrom.goneSeg); eqTiles();
+  segSlide('rankSeg', segFrom.rankSeg); segSlide('discSeg', segFrom.discSeg); segSlide('goneSeg', segFrom.goneSeg); eqTiles(); fillRows(); stickMon();
   enter(viewChanged || !MOTION.key ? 'view' : MOTION.key !== dataKey ? 'data' : MOTION.list !== listKey ? 'list' : '');
   var cur = state.custom ? 'custom' : state.preset, bad = ST.state && ST.state !== 'ok';
   $('ptabsIn').innerHTML = PRESETS.map(function(k){ var r = presetRange(k); return '<button type="button" role="radio" aria-checked="' + (cur === k) + '" class="pt press' + (cur === k ? ' on' : '') + '" data-preset="' + k + '">' + esc(k === 'month' ? '今月' : k === 'year' ? '今年' : r.short) + '</button>'; }).join('')
@@ -4673,8 +4742,8 @@ function start(){
     var g = e.target.closest && e.target.closest('[role="radiogroup"]');
     if (g && /^Arrow/.test(e.key)) { var bs = [].slice.call(g.querySelectorAll('button')).filter(function(x){ return x.offsetParent; }), i = bs.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); var n = bs[(i + (/Left|Up/.test(e.key) ? -1 : 1) + bs.length) % bs.length]; n.click(); var again = root.querySelector('[role="radiogroup"] .on'); (n.isConnected ? n : again).focus(); }
   });
-  window.addEventListener('resize', function(){ movePill($('rankSeg'), true); movePill($('discSeg'), true); movePill($('goneSeg'), true); eqTiles(); navInd($('bnav'), 'button.on'); navInd($('sideNav'), '.row.on'); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(eqTiles);
+  window.addEventListener('resize', function(){ movePill($('rankSeg'), true); movePill($('discSeg'), true); movePill($('goneSeg'), true); eqTiles(); fillRows(); stickMon(); navInd($('bnav'), 'button.on'); navInd($('sideNav'), '.row.on'); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ eqTiles(); fillRows(); stickMon(); });
   // 見る領域：スクロールに合わせて薄く小さくなり、上のバーに題と数字が入る
   var tick = false;
   function onScroll(){ tick = false; var h = $('hero').offsetHeight, p = Math.min(1, window.scrollY / Math.max(1, h - 60)), el = $('heroIn');
