@@ -4336,8 +4336,11 @@ function viewRank(R, A){
   s += '<h2 class="gh"><span style="min-width:0"><span class="gl">' + esc(R.label) + 'の</span>' + (isS ? 'トップソング' : 'トップアーティスト') + '</span><span class="more num" style="color:var(--t2)">' + fmt(L.length) + (isS ? '曲' : '組') + '</span></h2>';
   s += '<section class="card flush">' + (L.length ? L.slice(0, state.limit).map(function(x){ return isS ? songRow(x, true, max) : artistRow(x, true, max); }).join('') : '<p class="empty">この期間の再生はありません</p>')
     + (L.length > state.limit ? '<button type="button" class="wide-btn press" id="moreRank">さらに表示（残り' + fmt(L.length - state.limit) + (isS ? '曲' : '組') + '）</button>' : '') + '</section></div><div class="stack a-mon">';
-  s += gh('月ごとの1位') + '<section class="card flush">' + M.slice(0, state.mon).map(function(o){ var sg = SONGS[o.id], y = Math.floor(o.k / 12), m = o.k % 12 + 1;
-    return '<button type="button" class="row nr" data-month="' + y + '-' + m + '">' + av(sg.t, sg.img) + '<span class="r-m"><span class="r-t">' + esc(sg.t) + '</span><span class="r-s">' + esc(sg.a) + '</span></span><span class="r-v">' + y + '<small>年</small>' + m + '<small>月</small><em>' + fmt(o.c) + '回 / 全' + fmt(o.n) + '回</em></span><span class="chev" aria-hidden="true"></span></button>'; }).join('')
+  // 月ごとの1位も、上の切り替え（曲／アーティスト）にそろえる。アーティストの1位は、ランキングと同じ数え方（その月の集計の1位）
+  s += gh(isS ? '月ごとの1位の曲' : '月ごとの1位のアーティスト') + '<section class="card flush">' + M.slice(0, state.mon).map(function(o){ var y = Math.floor(o.k / 12), m = o.k % 12 + 1, nm, sub, pic, c = o.c, rr;
+    if (isS) { var sg = SONGS[o.id]; nm = sg.t; sub = '<span class="r-s">' + esc(sg.a) + '</span>'; pic = av(sg.t, sg.img); }
+    else { rr = monthRange(y, m); var ar = aggregate(rr.from, rr.to).artists[0]; if (!ar) return ''; nm = ar.n; c = ar.c; pic = av(ar.n, ar.img || ARTIST_PIC[ar.n] || '', true); sub = '<span class="r-s" style="font-family:var(--f-ui)">' + hm(ar.m) + '</span>'; }
+    return '<button type="button" class="row nr" data-month="' + y + '-' + m + '">' + pic + '<span class="r-m"><span class="r-t">' + esc(nm) + '</span>' + sub + '</span><span class="r-v">' + y + '<small>年</small>' + m + '<small>月</small><em>' + fmt(c) + '回 / 全' + fmt(o.n) + '回</em></span><span class="chev" aria-hidden="true"></span></button>'; }).join('')
     + (M.length > state.mon ? '<button type="button" class="wide-btn press" id="moreMon">さらに前の月を表示</button>' : '') + '</section>';
   return s + '</div></div>';
 }
