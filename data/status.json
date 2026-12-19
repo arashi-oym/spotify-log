@@ -4,8 +4,8 @@
  "state": "ok",
  "code": "",
  "message": "",
- "at": "2026-12-19T16:30:37+00:00",
- "lastSuccess": "2026-12-19T16:30:37+00:00",
+ "at": "2026-12-19T17:00:46+00:00",
+ "lastSuccess": "2026-12-19T17:00:46+00:00",
  "usage": [
   [
    "2026-12-19T00:00:49+00:00",
@@ -22,6 +22,10 @@
   [
    "2026-12-19T04:00:44+00:00",
    1
+  ],
+  [
+   "2026-12-19T17:00:46+00:00",
+   1
   ]
  ],
  "lastRun": {
@@ -32,37 +36,37 @@
   "finishLeft": 0,
   "artistsChecked": 0,
   "artistsChanged": 0,
-  "added": 0,
+  "added": 1,
   "looked": 0,
-  "artists": 0,
-  "at": "2026-12-19T16:30:37+00:00",
-  "requests": 0,
-  "used24": 27,
+  "artists": 1,
+  "at": "2026-12-19T17:00:46+00:00",
+  "requests": 1,
+  "used24": 28,
   "budget": 590,
   "coolingUntil": ""
  },
  "lastTrigger": {
   "source": "cron-job",
-  "at": "2026-12-19T16:30:37+00:00"
+  "at": "2026-12-19T17:00:46+00:00"
  },
- "lastExternal": "2026-12-19T16:30:37+00:00",
+ "lastExternal": "2026-12-19T17:00:46+00:00",
  "progress": {
   "artists": {
-   "total": 7174,
-   "done": 7174,
+   "total": 7175,
+   "done": 7175,
    "noImage": 188
   },
   "recent": {
-   "total": 298,
-   "done": 298
+   "total": 299,
+   "done": 299
   },
   "other": {
    "total": 6876,
    "done": 6876
   },
   "jackets": {
-   "total": 15220,
-   "done": 15220
+   "total": 15221,
+   "done": 15221
   },
   "finish": {
    "total": 15457,
