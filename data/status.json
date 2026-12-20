@@ -4,8 +4,8 @@
  "state": "ok",
  "code": "",
  "message": "",
- "at": "2026-12-20T14:53:08+00:00",
- "lastSuccess": "2026-12-20T14:53:08+00:00",
+ "at": "2026-12-20T15:00:47+00:00",
+ "lastSuccess": "2026-12-20T15:00:47+00:00",
  "usage": [
   [
    "2026-12-19T17:00:46+00:00",
@@ -48,20 +48,20 @@
   "finishLeft": 0,
   "artistsChecked": 0,
   "artistsChanged": 0,
-  "added": 4,
+  "added": 2,
   "looked": 0,
   "artists": 0,
-  "at": "2026-12-20T14:53:08+00:00",
+  "at": "2026-12-20T15:00:47+00:00",
   "requests": 0,
   "used24": 49,
   "budget": 590,
   "coolingUntil": ""
  },
  "lastTrigger": {
-  "source": "schedule",
-  "at": "2026-12-20T14:53:08+00:00"
+  "source": "cron-job",
+  "at": "2026-12-20T15:00:47+00:00"
  },
- "lastExternal": "2026-12-20T14:30:39+00:00",
+ "lastExternal": "2026-12-20T15:00:47+00:00",
  "progress": {
   "artists": {
    "total": 7176,
